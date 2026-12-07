@@ -83,6 +83,13 @@ struct DeviceControlPage {
     });
   }
 
+  private powerOff(): Promise<void> {
+    return this.wrap('关机', async () => {
+      const r = await VPBleSDK.getInstance().deviceControlService.powerOff();
+      return r.success ? 'OK（设备将关机断连）' : (r.errorMessage ?? 'FAIL');
+    });
+  }
+
   build() {
     Column() {
       Row() {
@@ -103,11 +110,12 @@ struct DeviceControlPage {
         GridItem() { this.Btn('清空计步', '#FF3B30', () => this.clearStep()) }
         GridItem() { this.Btn('清空全部', '#E84026', () => this.clearAll()) }
         GridItem() { this.Btn('恢复出厂', '#8B0000', () => this.factoryReset()) }
+        GridItem() { this.Btn('关机', '#37474F', () => this.powerOff()) }
       }
       .columnsTemplate('1fr 1fr 1fr')
       .rowsGap(8).columnsGap(8)
       .width('100%').padding({ left: 12, right: 12 })
-      .height(160)
+      .height(240)
 
       Scroll() {
         Column() {

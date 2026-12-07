@@ -4575,16 +4575,22 @@ deviceControlService.reset(): Promise<ResetResult>
 - `disconnect()`：**让设备端主动断开** BLE 连接，与 `VPBleSDK.disconnect()`（手机侧本地断开）语义不同，前者用于"设备侧结束连接"的交互场景。
 - `reset()`：设备软复位（重启）。设备立即重启、不回包，方法发完即返回成功；连接随之中断，App 须准备重连。
 
-### 29.7 清除数据与恢复出厂 — `clearData()` / `factoryReset()`
+### 29.7 清除数据 / 恢复出厂 / 关机 — `clearData()` / `factoryReset()` / `powerOff()`
 
 **调用入口**：
 
 ```ts
 deviceControlService.clearData(type: ClearDataType): Promise<ClearDataResult>
 deviceControlService.factoryReset(): Promise<FactoryResetResult>
+deviceControlService.powerOff(): Promise<PowerOffResult>
 ```
 
 **参数**：`ClearDataType`：0=步数、1=心率、2=血压、3=血氧、4=睡眠、`ALL`=全部。恢复出厂会清空设备端数据与配置，务必在用户二次确认后调用；清数据方式的能力差异见能力位 `clearDataFlag`。
+
+**说明**：
+
+- `factoryReset()` 与 `powerOff()` 均为单向下发：设备执行后立即重启/关机并主动断开 BLE、不回应答，方法写入成功即返回成功，不会因断连产生假 SDKError。
+- `powerOff()` 关机后连接随之中断，App 应按断连处理并停止自动重连，待用户手动开机后再连接。
 
 ### 29.8 读取生产信息 — `getProductInfo()`
 
